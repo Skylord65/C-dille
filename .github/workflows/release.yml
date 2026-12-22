@@ -1,0 +1,61 @@
+name: Publication des versions
+
+on:
+    workflow_run: 
+        workflows: ["Test du langage"]
+        types: [completed]
+        branches: [main]
+
+permissions:
+    contents: read
+
+jobs:
+    build:
+        if: >
+            github.event.workflow_run.conclusion == 'success' &&
+            github.event.workflow_run.event == 'push'
+        
+        strategy:
+            fail-fast: false
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        env:
+            CC: gcc
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                ref: ${{ github.event.workflow_run.head_sha }}
+                persist-credentials: false
+            - name: Compilation
+              shell: bash
+              run: |
+                make
+            - name: Préparation de l'archive
+              shell: bash
+              run: |
+                mkdir dist/
+                cp ./Cdille dist/Cdille
+            - uses: actions/upload-artifact@v4
+              with:
+                name: Cdille
+                path: dist/*
+
+    release:
+        needs: build
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        steps:
+            - uses: actions/download-artifact@v4
+              with:
+                path: dist
+                merge-multiple: true
+            - name: Création de la release
+              env:
+                GH_TOKEN: ${{github.token}}
+              run: |
+                gh release create "v1.0.${{ github.run_number }}" dist/* \
+                    --repo "${{ github.repository }}" \
+                    --target "${{ github.event.workflow_run.head_sha }}" \
+                    --title "v1.0.${{ github.run_number }}" \
+                    --generate-notes
