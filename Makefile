@@ -13,5 +13,8 @@ clean:
 
 test: $(TARGET)
 	./$(TARGET) tests/afficher.cll -r
+	./$(TARGET) tests/boucle.cll -r
+	./$(TARGET) tests/complet.cll -r
+	./$(TARGET) tests/condition.cll -r
 
 .PHONY: all clean test
