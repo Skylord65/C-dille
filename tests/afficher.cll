@@ -1,5 +1,5 @@
-Imprimer "ici"
-Imprimer "dfdkf"
+Imprimer "Ceci"
+Imprimer "est un test"
 Entier a
 a <- 1
 Imprimer a
