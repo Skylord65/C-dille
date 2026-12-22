@@ -1,0 +1,27 @@
+name: Test du langage
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+    contents: read
+
+jobs:
+    test:
+        strategy:
+            fail-fast: false
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        env:
+            CC: gcc
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                persist-credentials: false
+            - name: Compilation
+              shell: bash
+              run: |
+                make
+            - name: Tests
+              shell: bash
+              run: |
+                make test
